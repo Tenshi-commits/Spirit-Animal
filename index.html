@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spirit-Animal-Test</title>
+<meta name="claude:search" content="Ein humorvoller Persönlichkeitstest auf Deutsch, angelehnt an die Big Five. 20 Fragen nacheinander beantworten und am Ende das eigene Spirit Animal erfahren.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e6ede4;--card:#fbfdf9;--ink:#182b4d;--line:#9db0a0;--red:#b8323f;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111c2b;--card:#1a293d;--ink:#e8efe6;--line:#506680;--red:#ff8a8f;--on:#1a293d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111c2b;--card:#1a293d;--ink:#e8efe6;--line:#506680;--red:#ff8a8f;--on:#1a293d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:36rem;margin:0 auto;padding:2rem 1rem}
+.sheet{background:var(--card);border:2px solid var(--ink);padding:1.5rem;box-shadow:8px 8px 0 var(--line)}
+h1{font-size:2.2rem;line-height:1.1;margin:0 0 1rem}
+h2{font-size:1.4rem;line-height:1.3;margin:.8rem 0 1.2rem;min-height:3.6rem}
+button{font:inherit;color:var(--ink);background:none;border:1.5px solid var(--line);padding:.75rem 1rem;cursor:pointer;width:100%;text-align:left;margin-top:.5rem}
+button:hover,button.sel{border-color:var(--red)}
+button.sel{background:var(--red);color:var(--on)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.main{background:var(--ink);color:var(--card);border-color:var(--ink);text-align:center;font-weight:700;margin-top:1.2rem}
+progress{width:100%;height:.5rem;accent-color:var(--red)}
+.animal{font-size:5rem;line-height:1.2;text-align:center}
+.name{color:var(--red);font-size:1.8rem;font-weight:700;text-align:center;margin:0}
+.result{border-top:1.5px dashed var(--line);padding:1rem 0}
+</style>
+</head>
+<body>
+<main><div class="sheet" id="app" aria-live="polite"></div></main>
+<script>
+const Q=[
+"Ich bestelle gern Gerichte, deren Namen ich nicht aussprechen kann.",
+"Auf Partys kenne ich am Ende alle, inklusive Nachbarn und Hund.",
+"Meine Socken finden paarweise in die Schublade.",
+"„Können wir kurz reden?“ beschert mir eine schlaflose Nacht.",
+"Ich teile mein Essen, sogar die letzte Pommes.",
+"Um 2 Uhr nachts google ich, ob Fische Durst haben.",
+"Stille im Aufzug empfinde ich als Einladung zum Gespräch.",
+"Ich beginne mit Hausarbeiten lange vor der Deadline. Wirklich.",
+"Ich kontrolliere dreimal, ob der Herd aus ist, auch wenn ich nicht gekocht habe.",
+"Ich entschuldige mich bei Möbeln, gegen die ich laufe.",
+"Ich habe mindestens ein Hobby angefangen, von dem niemand je gehört hat.",
+"Beim Karaoke muss man mir das Mikrofon entreißen.",
+"Ich habe einen Kalender und schaue sogar hinein.",
+"Ich formuliere eine WhatsApp fünfmal um und schicke sie dann nicht ab.",
+"Ich sage „Alles gut!“, wenn mir jemand auf den Fuß tritt.",
+"Wolken sehen für mich immer nach irgendetwas aus.",
+"Abgesagte Pläne finde ich eher schade als befreiend.",
+"Ich lege den Schlüssel immer an denselben Platz.",
+"Mein Kopf spielt nachts die Peinlichkeiten von 2014 ab.",
+"Beim Brettspiel lasse ich andere auch mal gewinnen."];
+const S=["Stimme gar nicht zu","Stimme eher nicht zu","Unentschlossen","Stimme eher zu","Stimme voll zu"];
+// Reihenfolge: O, E, G, N, V; je [hoch, niedrig]
+const A=[
+[["🐙","Oktopus","Die Ideenschleuder","Acht Arme, neun neue Projekte. Beendet wird davon keines, aber alle sind originell."],["🐢","Schildkröte","Der Hüter des Bewährten","Bestellt seit Jahren dasselbe und hatte damit noch nie unrecht."]],
+[["🦜","Papagei","Die menschliche Konfettikanone","Redet, also ist er. Stille gilt als technische Störung."],["🦔","Igel","Der Meister des Rückzugs","Liebt Menschen, vor allem aus sicherer Entfernung. Akku nach einer Begrüßung leer."]],
+[["🦫","Biber","Die wandelnde Excel-Tabelle","Baut Dämme, Pläne und Unterpläne. Hat für Spontaneität einen Termin."],["🦝","Waschbär","Der Freestyle-Lebenskünstler","Findet alles irgendwann wieder, meistens an Orten, die Fragen aufwerfen."]],
+[["🐕","Chihuahua","Das innere Alarmsystem","Zittert vorsorglich. Hat jede Katastrophe schon dreimal durchgespielt."],["🛁","Capybara","Die Tiefenentspannung in Person","Puls wie ein Sofakissen. Könnte in einem brennenden Haus noch Tee ziehen lassen."]],
+[["🦮","Golden Retriever","Die Kuschelinstanz","Mag alle und bedankt sich beim Busfahrer, beim Automaten und beim Toaster."],["🦢","Gans","Der diplomatische Totalausfall","Sagt, was alle denken, nur lauter. Verhandelt durch Zischen."]]];
+const app=document.getElementById("app");
+let ans=[],i=0;
+function start(){ans=[];i=0;app.innerHTML='<h1>Welches Tier wohnt in dir?</h1><p>20 Fragen, fünf hochgradig unseriöse Messungen. Antworte spontan, denn langes Nachdenken wird vom Spirit Animal bemerkt.</p><button class="main" id="go">Test starten</button>';document.getElementById("go").onclick=ask}
+function ask(){
+app.innerHTML=`<progress max="20" value="${i}"></progress><p>Frage ${i+1} von 20</p><h2>${Q[i]}</h2>`+S.map((s,k)=>`<button data-v="${k+1}" class="${ans[i]===k+1?"sel":""}">${k+1} – ${s}</button>`).join("")+(i?'<button class="main" id="back">Zurück</button>':"");
+app.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{ans[i]=+b.dataset.v;i++;i<20?ask():done()});
+const back=document.getElementById("back");if(back)back.onclick=()=>{i--;ask()}}
+function done(){
+const d=[0,1,2,3,4].map(s=>ans.reduce((t,v,n)=>n%5===s?t+(v-3):t,0));
+const max=Math.max(...d.map(Math.abs));
+let hit=[];
+d.forEach((x,s)=>{if(Math.abs(x)===max){if(max===0)hit.push(...A[s]);else hit.push(A[s][x>0?0:1])}});
+app.innerHTML=`<h1>Dein Befund</h1>${hit.length>1?"<p><b>Diagnose: multiple Tierpersönlichkeit.</b> Du bist alle folgenden Tiere gleichzeitig und solltest nicht unbeaufsichtigt bleiben.</p>":""}`+hit.map(a=>`<div class="result"><div class="animal" aria-hidden="true">${a[0]}</div><p class="name">${a[1]}</p><p style="text-align:center"><b>${a[2]}</b></p><p>${a[3]}</p></div>`).join("")+'<button class="main" id="again">Test wiederholen</button>';
+document.getElementById("again").onclick=start;scrollTo(0,0)}
+start();
+</script>
+</body>
+</html>
